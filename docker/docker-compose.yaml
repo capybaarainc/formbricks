@@ -1,0 +1,26 @@
+services:
+
+  formbricks:
+    restart: always
+    image: ghcr.io/formbricks/formbricks:latest
+    ports:
+      - "80:3000"
+    volumes:
+      - /home/formbricks/uploads:/home/nextjs/apps/web/uploads/
+    # This tells Docker Compose to load environment variables for this service
+    env_file:
+      - stack.env 
+
+  watchtower:
+    container_name: watchtower
+    environment: 
+      - TZ=Asia/Kolkata
+      - WATCHTOWER_INCLUDE_RUNTIME_VARIABLES=true
+      - WATCHTOWER_INCLUDE_RESTARTING=true
+      - WATCHTOWER_CLEANUP=true
+      - WATCHTOWER_SCHEDULE=0 0 3 * * *
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    image: containrrr/watchtower
+
+    restart: unless-stopped
